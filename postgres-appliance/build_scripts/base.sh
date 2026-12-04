@@ -83,13 +83,16 @@ for version in $DEB_PG_SUPPORTED_VERSIONS; do
                 "postgresql-${version}-partman"
                 "postgresql-${version}-plproxy"
                 "postgresql-${version}-pgaudit"
+                "postgresql-${version}-pldebugger"
                 "postgresql-${version}-pglogical"
                 "postgresql-${version}-plpgsql-check"
                 "postgresql-${version}-pg-checksums"
+                "postgresql-${version}-pgq-node"
                 "postgresql-${version}-postgis-${POSTGIS_VERSION%.*}"
                 "postgresql-${version}-postgis-${POSTGIS_VERSION%.*}-scripts"
                 "postgresql-${version}-repack"
                 "postgresql-${version}-wal2json"
+                "postgresql-${version}-pllua"
                 "postgresql-${version}-pgvector"
                 "postgresql-${version}-roaringbitmap"
                 "postgresql-${version}-pgfaceting")
@@ -101,10 +104,7 @@ for version in $DEB_PG_SUPPORTED_VERSIONS; do
 
         if [ "$version" -lt 19 ]; then
             EXTRAS+=("postgresql-${version}-first-last-agg"
-                    "postgresql-${version}-pldebugger"
-                    "postgresql-${version}-pgq-node"
-                    "postgresql-${version}-decoderbufs"
-                    "postgresql-${version}-pllua")
+                    "postgresql-${version}-decoderbufs")
         fi
 
             if [ "$WITH_PERL" = "true" ]; then
@@ -128,15 +128,11 @@ for version in $DEB_PG_SUPPORTED_VERSIONS; do
         "postgresql-${version}-pgextwlist" \
         "postgresql-plpython3-${version}" \
         "postgresql-server-dev-${version}" \
+        "postgresql-${version}-pgq3" \
         "postgresql-${version}-pg-stat-kcache" \
         "postgresql-${version}-pg-permissions" \
         "postgresql-${version}-set-user" \
         "${EXTRAS[@]}"
-
-    if [ "$version" -lt 19 ]; then
-        apt-get install --allow-downgrades -y \
-            "postgresql-${version}-pgq3"
-    fi
 
     # Clean up timescaledb versions - keep at least 5 minor versions, but ensure compatibility with the lowest/oldest PG version (where possible)
 
@@ -190,13 +186,10 @@ for version in $DEB_PG_SUPPORTED_VERSIONS; do
 
     EXTRA_EXTENSIONS=()
     if [ "$DEMO" != "true" ]; then
-        if [ "$version" -lt 19 ]; then
-            EXTRA_EXTENSIONS+=("plprofiler")
+        EXTRA_EXTENSIONS+=("plprofiler" "pg_mon-${PG_MON_COMMIT}")
             if [ "$version" -ge 17 ]; then
                 EXTRA_EXTENSIONS+=("pg_textsearch")
             fi
-        fi
-        EXTRA_EXTENSIONS+=("pg_mon-${PG_MON_COMMIT}")
     fi
 
     for n in bg_mon-${BG_MON_COMMIT} \
