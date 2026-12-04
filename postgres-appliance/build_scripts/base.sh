@@ -35,7 +35,6 @@ else
     make -C pam-oauth2 install
 
     # prepare 3rd sources
-    git clone -b "$PLPROFILER" https://github.com/bigsql/plprofiler.git
     git clone -b "$PG_TEXTSEARCH" https://github.com/timescale/pg_textsearch.git
     curl -sL "https://github.com/zalando-pg/pg_mon/archive/$PG_MON_COMMIT.tar.gz" | tar xz
 
@@ -78,12 +77,12 @@ for version in $DEB_PG_SUPPORTED_VERSIONS; do
         EXTRAS=("postgresql-pltcl-${version}"
                 "postgresql-${version}-dirtyread"
                 "postgresql-${version}-extra-window-functions"
-                "postgresql-${version}-first-last-agg"
                 "postgresql-${version}-hll"
                 "postgresql-${version}-hypopg"
                 "postgresql-${version}-partman"
                 "postgresql-${version}-plproxy"
                 "postgresql-${version}-pgaudit"
+                "postgresql-${version}-plprofiler"
                 "postgresql-${version}-pldebugger"
                 "postgresql-${version}-pglogical"
                 "postgresql-${version}-plpgsql-check"
@@ -93,27 +92,33 @@ for version in $DEB_PG_SUPPORTED_VERSIONS; do
                 "postgresql-${version}-postgis-${POSTGIS_VERSION%.*}-scripts"
                 "postgresql-${version}-repack"
                 "postgresql-${version}-wal2json"
-                "postgresql-${version}-decoderbufs"
                 "postgresql-${version}-pllua"
                 "postgresql-${version}-pgvector"
                 "postgresql-${version}-roaringbitmap"
                 "postgresql-${version}-pgfaceting")
 
-        if [ "$version" != "18" ]; then
+        if [ "$version" -lt 18 ]; then
             EXTRAS+=("postgresql-${version}-pgl-ddl-deploy"
                     "postgresql-${version}-pglogical-ticker")
         fi
 
-        if [ "$WITH_PERL" = "true" ]; then
-            EXTRAS+=("postgresql-plperl-${version}")
+        if [ "$version" -lt 19 ]; then
+            EXTRAS+=("postgresql-${version}-first-last-agg"
+                    "postgresql-${version}-decoderbufs")
+        fi
+
+            if [ "$WITH_PERL" = "true" ]; then
+                EXTRAS+=("postgresql-plperl-${version}")
         fi
 
     fi
 
-    if [ "${TIMESCALEDB_APACHE_ONLY}" = "true" ]; then
-        EXTRAS+=("timescaledb-2-oss-postgresql-${version}")
-    else
-        EXTRAS+=("timescaledb-2-postgresql-${version}")
+    if [ "$version" -lt 19 ]; then
+        if [ "${TIMESCALEDB_APACHE_ONLY}" = "true" ]; then
+            EXTRAS+=("timescaledb-2-oss-postgresql-${version}")
+        else
+            EXTRAS+=("timescaledb-2-postgresql-${version}")
+        fi
     fi
 
     # Install PostgreSQL binaries, contrib, plproxy and multiple pl's
@@ -181,10 +186,10 @@ for version in $DEB_PG_SUPPORTED_VERSIONS; do
 
     EXTRA_EXTENSIONS=()
     if [ "$DEMO" != "true" ]; then
-        EXTRA_EXTENSIONS+=("plprofiler" "pg_mon-${PG_MON_COMMIT}")
-        if [ "$version" -ge 17 ]; then
-            EXTRA_EXTENSIONS+=("pg_textsearch")
-        fi
+        EXTRA_EXTENSIONS+=("pg_mon-${PG_MON_COMMIT}")
+            if [ "$version" -ge 17 ]; then
+                EXTRA_EXTENSIONS+=("pg_textsearch")
+            fi
     fi
 
     for n in bg_mon-${BG_MON_COMMIT} \
@@ -278,7 +283,7 @@ if [ "$DEMO" != "true" ]; then
 
         for e in pgq pgq_node plproxy address_standardizer address_standardizer_data_us; do
             orig=$(basename "$(find . -maxdepth 1 -type f -name "$e--*--*.sql" | head -n1)")
-            if [ "x$orig" != "x" ]; then
+            if [ -n "$orig" ]; then
                 for f in "$e"--*--*.sql; do
                     if [ "$f" != "$orig" ] && [ ! -L "$f" ] && diff "$f" "$orig" > /dev/null; then
                         echo "creating symlink $f -> $orig"
