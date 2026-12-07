@@ -18,7 +18,7 @@ FROM $BASE_IMAGE as dependencies-builder
 
 ARG DEMO
 
-ENV WALG_VERSION=v3.0.9
+ENV WALG_VERSION=v3.0.10
 
 COPY build_scripts/dependencies.sh /builddeps/
 
