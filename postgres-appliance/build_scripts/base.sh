@@ -107,8 +107,8 @@ for version in $DEB_PG_SUPPORTED_VERSIONS; do
                     "postgresql-${version}-decoderbufs")
         fi
 
-            if [ "$WITH_PERL" = "true" ]; then
-                EXTRAS+=("postgresql-plperl-${version}")
+        if [ "$WITH_PERL" = "true" ]; then
+            EXTRAS+=("postgresql-plperl-${version}")
         fi
 
     fi
@@ -187,9 +187,9 @@ for version in $DEB_PG_SUPPORTED_VERSIONS; do
     EXTRA_EXTENSIONS=()
     if [ "$DEMO" != "true" ]; then
         EXTRA_EXTENSIONS+=("pg_mon-${PG_MON_COMMIT}")
-            if [ "$version" -ge 17 ]; then
-                EXTRA_EXTENSIONS+=("pg_textsearch")
-            fi
+        if [ "$version" -ge 17 ]; then
+            EXTRA_EXTENSIONS+=("pg_textsearch")
+        fi
     fi
 
     for n in bg_mon-${BG_MON_COMMIT} \
