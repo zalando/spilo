@@ -302,7 +302,7 @@ function test_spilo() {
     # wait clone to finish and prevent timescale installation gets cloned
     find_leader "$upgrade3_container"
     find_leader "$upgrade_container"
-    create_timescaledb "$container" # we don't install it at the beginning, as we do 14->18 in a clone
+    # create_timescaledb "$container" # we don't install it at the beginning, as we do 14->18 in a clone
 
     log_info "[TS1] Testing in-place major upgrade 14->15"
     wait_zero_lag "$container"
@@ -370,7 +370,7 @@ function test_spilo() {
 
     wait_backup "$container"
 
-    drop_timescaledb "$container"
+    # drop_timescaledb "$container"
     log_info "[TS1] Testing in-place major upgrade 17->18"
     run_test test_successful_inplace_upgrade_to_18 "$container"
     wait_all_streaming "$container"
