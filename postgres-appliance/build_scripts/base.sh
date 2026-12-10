@@ -92,6 +92,7 @@ for version in $DEB_PG_SUPPORTED_VERSIONS; do
                 "postgresql-${version}-postgis-${POSTGIS_VERSION%.*}-scripts"
                 "postgresql-${version}-repack"
                 "postgresql-${version}-wal2json"
+                "postgresql-${version}-decoderbufs"
                 "postgresql-${version}-pllua"
                 "postgresql-${version}-pgvector"
                 "postgresql-${version}-roaringbitmap"
@@ -103,8 +104,7 @@ for version in $DEB_PG_SUPPORTED_VERSIONS; do
         fi
 
         if [ "$version" -lt 19 ]; then
-            EXTRAS+=("postgresql-${version}-first-last-agg"
-                    "postgresql-${version}-decoderbufs")
+            EXTRAS+=("postgresql-${version}-first-last-agg")
         fi
 
         if [ "$WITH_PERL" = "true" ]; then
