@@ -43,7 +43,7 @@ pipeline:
   type: script
   when:
     - event: push
-      branch: trigger
+      branch: trigger-19  # TODO: temp until merged into trigger
   timeout: 10h
   vm_config:
     type: linux
