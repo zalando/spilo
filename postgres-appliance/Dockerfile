@@ -24,7 +24,7 @@ FROM $BASE_IMAGE as dependencies-builder
 
 ARG DEMO
 
-ENV WALG_VERSION=v3.0.8
+ENV WALG_VERSION=v3.0.10
 
 COPY build_scripts/dependencies.sh /builddeps/
 
@@ -60,14 +60,15 @@ ARG LIBDUCKDB_IMAGE
 ARG DEB_PG_SUPPORTED_VERSIONS="$PGOLDVERSIONS $PGVERSION"
 
 # Install PostgreSQL, extensions and contribs
-ENV POSTGIS_VERSION=3.6 \
+ENV POSTGIS_VERSION=3.7 \
     BG_MON_COMMIT=c44fa1dd0cd5346e462c54dfd2f97d3f25c299d6 \
     PG_AUTH_MON_COMMIT=fe099eef7662cbc85b0b79191f47f52f1e96b779 \
     PG_MON_COMMIT=88ac7b58348aa061c814982defc170644f368f39 \
     PLPROFILER=REL4_2_5 \
-    PG_PROFILE=4.15 \
+    PG_PROFILE=4.16 \
     PAM_OAUTH2=v1.0.1 \
-    PG_TEXTSEARCH=v1.3.1 \
+    PG_TEXTSEARCH=v1.5.1 \
+    LOG_FDW_VERSION=v1.5 \
     PG_DUCKDB=v1.2.3
 
 WORKDIR /builddeps
@@ -79,7 +80,7 @@ COPY --from=dependencies-builder /builddeps/wal-g /usr/local/bin/
 COPY build_scripts/patroni.sh build_scripts/compress_build.sh /builddeps/
 
 # Install patroni
-ENV PATRONIVERSION=4.1.5
+ENV PATRONIVERSION=4.1.6
 
 WORKDIR /
 
