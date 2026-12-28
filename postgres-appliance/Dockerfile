@@ -68,7 +68,7 @@ ENV POSTGIS_VERSION=3.6 \
     PG_PROFILE=4.15 \
     PAM_OAUTH2=v1.0.1 \
     PG_TEXTSEARCH=v1.3.1 \
-    PG_DUCKDB=v1.1.1
+    PG_DUCKDB=v1.2.3
 
 WORKDIR /builddeps
 RUN bash base.sh

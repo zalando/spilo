@@ -6,7 +6,7 @@ build_env: &BUILD_ENV
   PGVERSION: 18
   PGOLDVERSIONS: "16 17"
   MULTI_ARCH_REGISTRY: container-registry-test.zalando.net/acid
-  LIBDUCKDB_IMAGE: container-registry.zalando.net/acid/pg-shared-libs-libduckdb:main-2
+  LIBDUCKDB_IMAGE: container-registry.zalando.net/acid/pg-shared-libs-libduckdb:main-4
 
 pipeline:
 - id: push-spilo-cdp-pr
